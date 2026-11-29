@@ -28,11 +28,11 @@ The report's signal viewer plots the band at 101 evenly spaced times.
 ## Latest coverage
 
 <!-- coverage:begin (scripts/publish_coverage.jl) -->
-Measured 2026-11-19 on 425 MSL 3.2.3 example models: frontend 423 (99.5 %), backend 421 (99.1 %), simulate 409 (96.2 %), validate 389 (91.5 %). Per domain and what stops the rest: [docs/COVERAGE.md](docs/COVERAGE.md).
+Measured 2026-11-29 on 425 MSL 3.2.3 example models: frontend 423 (99.5 %), backend 421 (99.1 %), simulate 409 (96.2 %), validate 388 (91.3 %). Per domain and what stops the rest: [docs/COVERAGE.md](docs/COVERAGE.md).
 <!-- coverage:end -->
 
 <!-- coverage-4.1.0:begin (scripts/publish_coverage.jl) -->
-Measured 2026-11-25 on 534 MSL 4.1.0 example models: frontend 533 (99.8 %), backend 530 (99.3 %), simulate 524 (98.1 %), validate 512 (95.9 %). Per domain and what stops the rest: [docs/COVERAGE_4.1.0.md](docs/COVERAGE_4.1.0.md).
+Measured 2026-11-28 on 534 MSL 4.1.0 example models: frontend 533 (99.8 %), backend 530 (99.3 %), simulate 524 (98.1 %), validate 511 (95.7 %). Per domain and what stops the rest: [docs/COVERAGE_4.1.0.md](docs/COVERAGE_4.1.0.md).
 <!-- coverage-4.1.0:end -->
 
 Every published run, by date, with the trend: the [coverage site](https://openmodelica.github.io/OMLibraryTesting.jl/) (MSL 3.2.3; MSL 4.1.0 in [msl-4.1.0/](https://openmodelica.github.io/OMLibraryTesting.jl/msl-4.1.0/)).
@@ -133,8 +133,9 @@ julia --project=. scripts/publish_site.jl <gh-pages checkout> logs/partial_full_
 
 Another library: `OMJL_COVERAGE_LIBRARY=Name@version` (`coverage_target`) runs the experiment models of
 `models/experiments_<Name>_<version>.txt` instead of the MSL's, the library loaded with the libraries its `uses`
-names, up to simulate, or up to validate for a library with reference results (`REFERENCE_LIBRARIES`:
-ModelicaTest, ScalableTestSuite, PowerSystems, PowerGrids, Buildings; see Reference Data). `scripts/install_library.py <Name> <version>` installs it and the
+names, up to simulate, or up to validate for a library with reference results (`has_reference_results`:
+ModelicaTest, ScalableTestSuite, PowerSystems, PowerGrids, Buildings, and the 15 others with omc's references in
+`reference/OMC/`; see Reference Data). `scripts/install_library.py <Name> <version>` installs it and the
 libraries it uses from OpenModelica's package index, as omc's package manager does, where there is no omc. The
 same scripts merge and publish the run: docs/COVERAGE_<Name>_<version>.md (no README section) and the site
 folder `lib-<Name>-<version>/` (`library_site_folder`), listed after the MSL versions in every page's
@@ -260,6 +261,10 @@ Other libraries' references come from where OpenModelica's library testing takes
 | PowerSystems 2.0.0 | rfranke/PowerSystems_ReferenceResults, master | `<model>.mat.xz` | 128 of 128 |
 | PowerGrids 1.0.3 | PowerGrids/PowerGrids-ref, master | `<model>_res.mat` | 69 of 71 |
 | Buildings 13.0.0 | the installed library, Resources/ReferenceResults/Dymola | BuildingsPy `<key>.txt` | 1800 of 1805 |
+| 15 others (DeltaRobot, PNlib, ThermofluidStream, ...) | omc 1.27.1, in this repository: `reference/OMC/<Name>_<version>/` | `<key>.csv.xz` | 756 of 871 |
+
+The libraries OpenModelica's library testing only simulates get omc's results (`omc_reference_dir`, made by
+`scripts/generate_omc_references.jl`; settings and counts per library in `reference/OMC/README.md`).
 
 `download_references(coverage_target(; library = "ModelicaTest@4.1.0+maint.om"))` fetches a library's into
 `reference/<Name>_<version>/` (csv/, mat/ or txt/, by key); `download_reference(model, dir, source)` fetches one.
