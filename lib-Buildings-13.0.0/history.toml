@@ -2,6 +2,15 @@ badge = "validate"
 library = "Buildings 13.0.0"
 
 [[runs]]
+backend = 1210
+commits = ["OM.jl 2f07383", "ImmutableList.jl e4e35af", "MetaModelica.jl 76ec6cf", "OMBackend.jl 87b7607", "OMFrontend.jl d9af2ff", "OMLibraryTesting.jl e03565f", "OMRuntimeExternalC.jl 65c6b0a", "OpenModelicaParser.jl 71cf3ae"]
+date = "2026-11-30"
+frontend = 1778
+models = 1805
+note = "No-skip run on GitHub Actions (ubuntu-latest, Julia 1.13), 19 shards of 1 workers, 600 s per model"
+simulate = 1145
+validate = 836
+[[runs]]
 backend = 1173
 commits = ["OM.jl 9e4d547", "ImmutableList.jl e4e35af", "MetaModelica.jl 76ec6cf", "OMBackend.jl 87b7607", "OMFrontend.jl 213ff2b", "OMLibraryTesting.jl e03565f", "OMRuntimeExternalC.jl 65c6b0a", "OpenModelicaParser.jl 71cf3ae"]
 date = "2026-11-29"
