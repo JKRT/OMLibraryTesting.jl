@@ -305,6 +305,11 @@ end
     #= A reference with the event at stopTime (its last time twice) is compared after it, as before. =#
     local withEvent = OLT.ReferenceData([0.0, 0.5, 1.0, 1.0], Dict("y" => [1.0, 1.0, 1.0, 2.0]))
     @test OLT.compare_signal(Named(t -> t < 1.0 ? 1.0 : 2.0, [:y], [0.0, 1.0, 1.0]), withEvent, "y", 1.0; npoints = 5).passed
+    #= An inner event of OM.jl's a hair before a grid time the reference holds the left limit at (an Integer of a
+       table's constant segments, Buildings CDL Integers.Validation.Less): compared before it. =#
+    local te = prevfloat(0.5)
+    local inner = OLT.ReferenceData([0.0, 0.25, 0.5, 0.75, 1.0], Dict("y" => [1.0, 1.0, 1.0, 0.3, 0.3]))
+    @test OLT.compare_signal(Named(t -> t < te ? 1.0 : 0.3, [:y], [0.0, te, te, 1.0]), inner, "y", 1.0; npoints = 5).passed
     #= The array-preserving backend's name of a matrix element. =#
     local m = OLT.ReferenceData([0.0, 1.0], Dict("r.y[1, 2]" => [2.0, 2.0]))
     @test OLT.compare_signal(Named(t -> 2.0, [Symbol("r_y[1,2]")], [0.0, 1.0]), m, "r.y[1, 2]", 1.0; npoints = 5).passed

@@ -274,6 +274,7 @@ function compare_signal(sol, ref::ReferenceData, signal_name::String,
                                 sampleTimes, expectedValues, actualValues)
     end
     _left_limit_at_stop!(values, sol, resolved_sym, actualTime, sampleTimes, startTime, stopTime)
+    _left_limits_at_events!(values, sol, resolved_sym, actualTime, view(ref_values, rows), sampleTimes, startTime, stopTime)
     local finite(v)::Bool = v isa Real && isfinite(v)
     #= A non-finite value is a failure, at the first time it occurs; the plotted values up to it. =#
     local bad::Union{Nothing, Int} = findfirst(k -> !finite(values[k]), eachindex(values))
@@ -347,6 +348,47 @@ function _left_limit_at_stop!(values::Vector, sol, sym, refTime::Vector{Float64}
     values[m] = left
     for (i, ts) in enumerate(sampleTimes)
         ts == stopTime && (values[m + i] = left)
+    end
+    return nothing
+end
+
+"""
+    _left_limits_at_events!(values, sol, sym, refTime, sampleTimes, startTime, stopTime)
+
+OM.jl's value at an inner reference time as its left limit, where OM.jl has an event in the 1e-9 of the span up to
+it (a time saved twice), the reference none (the time once) and the left limit is nearer the reference's value: at an
+event on a grid time either side is the signal's value there. Buildings' grids hold the one before
+(`_left_limit_at_stop!`); OM.jl can take such an event a hair before the grid time: an Integer of a table's constant
+segments changed at 0.5499999999999999 for the table's 0.55, its value after the change compared against the
+reference's before it (Buildings CDL Integers.Validation.Less). The values at `refTime` (the reference's `refValues`
+there) and at the same `sampleTimes` are replaced (`compare_signal`).
+"""
+function _left_limits_at_events!(values::Vector, sol, sym, refTime::Vector{Float64}, refValues::AbstractVector{Float64},
+                                 sampleTimes::Vector{Float64}, startTime::Float64, stopTime::Float64)::Nothing
+    local t = hasproperty(sol, :t) ? sol.t : nothing
+    t isa AbstractVector || return nothing
+    local events::Vector{Float64} = Float64[t[j] for j in 1:(length(t) - 1) if t[j] == t[j + 1]]
+    isempty(events) && return nothing
+    unique!(events)
+    local m::Int = length(refTime)
+    local δ::Float64 = 1e-9 * max(stopTime - startTime, 1.0)
+    for k in 2:(m - 1)
+        local tk::Float64 = refTime[k]
+        (refTime[k - 1] < tk < refTime[k + 1]) || continue
+        #= the last event at or before tk, within δ =#
+        local j::Int = searchsortedlast(events, tk)
+        (j >= 1 && events[j] > tk - δ) || continue
+        local left = try
+            _solution_value(sol, sym, events[j] - δ)
+        catch
+            continue
+        end
+        (left isa Real && values[k] isa Real) || continue
+        abs(left - refValues[k]) < abs(values[k] - refValues[k]) || continue
+        values[k] = left
+        for (i, ts) in enumerate(sampleTimes)
+            ts == tk && (values[m + i] = left)
+        end
     end
     return nothing
 end
