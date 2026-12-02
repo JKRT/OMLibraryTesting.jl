@@ -3,6 +3,15 @@ library = "DeltaRobot 1.0.2"
 
 [[runs]]
 backend = 7
+commits = ["OM.jl 7f393eb", "ImmutableList.jl e4e35af", "MetaModelica.jl 76ec6cf", "OMBackend.jl 81c3ef0", "OMFrontend.jl 52179cf", "OMLibraryTesting.jl e03565f", "OMRuntimeExternalC.jl 65c6b0a", "OpenModelicaParser.jl 71cf3ae"]
+date = "2026-12-02"
+frontend = 9
+models = 9
+note = "No-skip run on GitHub Actions (ubuntu-latest, Julia 1.13), 1 shards of 1 workers, 600 s per model"
+simulate = 6
+validate = 5
+[[runs]]
+backend = 7
 commits = ["OM.jl 9e4d547", "ImmutableList.jl e4e35af", "MetaModelica.jl 76ec6cf", "OMBackend.jl 87b7607", "OMFrontend.jl 213ff2b", "OMLibraryTesting.jl e03565f", "OMRuntimeExternalC.jl 65c6b0a", "OpenModelicaParser.jl 71cf3ae"]
 date = "2026-11-29"
 frontend = 9
