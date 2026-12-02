@@ -33,12 +33,12 @@ pre { background: var(--bar); padding: 10px 12px; border-radius: 4px; overflow-x
 <nav><a href="../">MSL 3.2.3</a><a href="../msl-4.1.0/">MSL 4.1.0</a><strong>Buildings 13.0.0</strong><a href="../lib-BusinessSimulation-2.2.0/">BusinessSimulation 2.2.0</a><a href="../lib-Chemical-2.0.0/">Chemical 2.0.0</a><a href="../lib-DeltaRobot-1.0.2/">DeltaRobot 1.0.2</a><a href="../lib-HanserModelica-2.0.1/">HanserModelica 2.0.1</a><a href="../lib-ModelicaByExample-0.6.0/">ModelicaByExample 0.6.0</a><a href="../lib-ModelicaTest-4.1.0_maint.om/">ModelicaTest 4.1.0+maint.om</a><a href="../lib-OpenIPSL-3.1.0/">OpenIPSL 3.1.0</a><a href="../lib-PNlib-3.0.0/">PNlib 3.0.0</a><a href="../lib-Pharmacolibrary-25.9.0/">Pharmacolibrary 25.9.0</a><a href="../lib-PhotoVoltaics-2.1.0/">PhotoVoltaics 2.1.0</a><a href="../lib-Physiolibrary-3.0.0/">Physiolibrary 3.0.0</a><a href="../lib-PlanarMechanics-1.7.0/">PlanarMechanics 1.7.0</a><a href="../lib-PowerGrids-1.0.3/">PowerGrids 1.0.3</a><a href="../lib-PowerSystems-2.0.0/">PowerSystems 2.0.0</a><a href="../lib-ScalableTestSuite-2.3.0/">ScalableTestSuite 2.3.0</a><a href="../lib-StewartPlatform-1.0.2/">StewartPlatform 1.0.2</a><a href="../lib-SystemDynamics-2.1.2/">SystemDynamics 2.1.2</a><a href="../lib-ThermofluidStream-1.4.0/">ThermofluidStream 1.4.0</a><a href="../lib-VehicleInterfaces-2.0.2/">VehicleInterfaces 2.0.2</a></nav>
 <h1>OM.jl coverage of the Buildings 13.0.0 examples</h1>
 <p class="lead">Each experiment model goes through OM.jl's pipeline: flatten (frontend), translate (backend), simulate, and validate against the reference trajectories. Measured by <a href="https://github.com/OpenModelica/OMLibraryTesting.jl">OMLibraryTesting.jl</a>.</p>
-<h2>Latest: <a href="runs/2026-11-30/">2026-11-30</a>, 1805 models</h2>
+<h2>Latest: <a href="runs/2026-12-02/">2026-12-02</a>, 1805 models</h2>
 <div class="funnel">
-<div>frontend</div><div class="track"><div class="fill" style="width: 98.5%; background: var(--frontend)"></div></div><div class="num">1778 · 98.5 %</div>
-<div>backend</div><div class="track"><div class="fill" style="width: 67.0%; background: var(--backend)"></div></div><div class="num">1210 · 67.0 %</div>
-<div>simulate</div><div class="track"><div class="fill" style="width: 63.4%; background: var(--simulate)"></div></div><div class="num">1145 · 63.4 %</div>
-<div>validate</div><div class="track"><div class="fill" style="width: 46.3%; background: var(--validate)"></div></div><div class="num">836 · 46.3 %</div>
+<div>frontend</div><div class="track"><div class="fill" style="width: 98.4%; background: var(--frontend)"></div></div><div class="num">1776 · 98.4 %</div>
+<div>backend</div><div class="track"><div class="fill" style="width: 73.0%; background: var(--backend)"></div></div><div class="num">1317 · 73.0 %</div>
+<div>simulate</div><div class="track"><div class="fill" style="width: 68.9%; background: var(--simulate)"></div></div><div class="num">1243 · 68.9 %</div>
+<div>validate</div><div class="track"><div class="fill" style="width: 53.7%; background: var(--validate)"></div></div><div class="num">970 · 53.7 %</div>
 </div>
 
 <h2>Per run</h2><svg viewBox="0 0 900 220" width="100%" role="img" aria-label="Coverage per run">
@@ -48,28 +48,34 @@ pre { background: var(--bar); padding: 10px 12px; border-radius: 4px; overflow-x
 <line x1="40" x2="888" y1="56.0" y2="56.0" style="stroke: var(--line)"/><text x="34" y="60.0" text-anchor="end">75%</text>
 <line x1="40" x2="888" y1="10.0" y2="10.0" style="stroke: var(--line)"/><text x="34" y="14.0" text-anchor="end">100%</text>
 <text x="40.0" y="212" text-anchor="start">2026-11-27</text>
-<text x="464.0" y="212" text-anchor="middle">2026-11-29</text>
-<text x="888.0" y="212" text-anchor="end">2026-11-30</text>
-<polyline points="40.0,36.4 464.0,36.5 888.0,12.8" style="fill: none; stroke: var(--frontend); stroke-width: 2"/>
+<text x="322.6666666666667" y="212" text-anchor="middle">2026-11-29</text>
+<text x="605.3333333333334" y="212" text-anchor="middle">2026-11-30</text>
+<text x="888.0" y="212" text-anchor="end">2026-12-02</text>
+<polyline points="40.0,36.4 322.7,36.5 605.3,12.8 888.0,13.0" style="fill: none; stroke: var(--frontend); stroke-width: 2"/>
 <circle cx="40.0" cy="36.4" r="3" style="fill: var(--frontend)"><title>2026-11-27 frontend 1546/1805</title></circle>
-<circle cx="464.0" cy="36.5" r="3" style="fill: var(--frontend)"><title>2026-11-29 frontend 1545/1805</title></circle>
-<circle cx="888.0" cy="12.8" r="3" style="fill: var(--frontend)"><title>2026-11-30 frontend 1778/1805</title></circle>
-<polyline points="40.0,74.4 464.0,74.4 888.0,70.7" style="fill: none; stroke: var(--backend); stroke-width: 2"/>
+<circle cx="322.7" cy="36.5" r="3" style="fill: var(--frontend)"><title>2026-11-29 frontend 1545/1805</title></circle>
+<circle cx="605.3" cy="12.8" r="3" style="fill: var(--frontend)"><title>2026-11-30 frontend 1778/1805</title></circle>
+<circle cx="888.0" cy="13.0" r="3" style="fill: var(--frontend)"><title>2026-12-02 frontend 1776/1805</title></circle>
+<polyline points="40.0,74.4 322.7,74.4 605.3,70.7 888.0,59.7" style="fill: none; stroke: var(--backend); stroke-width: 2"/>
 <circle cx="40.0" cy="74.4" r="3" style="fill: var(--backend)"><title>2026-11-27 backend 1173/1805</title></circle>
-<circle cx="464.0" cy="74.4" r="3" style="fill: var(--backend)"><title>2026-11-29 backend 1173/1805</title></circle>
-<circle cx="888.0" cy="70.7" r="3" style="fill: var(--backend)"><title>2026-11-30 backend 1210/1805</title></circle>
-<polyline points="40.0,81.5 464.0,81.6 888.0,77.3" style="fill: none; stroke: var(--simulate); stroke-width: 2"/>
+<circle cx="322.7" cy="74.4" r="3" style="fill: var(--backend)"><title>2026-11-29 backend 1173/1805</title></circle>
+<circle cx="605.3" cy="70.7" r="3" style="fill: var(--backend)"><title>2026-11-30 backend 1210/1805</title></circle>
+<circle cx="888.0" cy="59.7" r="3" style="fill: var(--backend)"><title>2026-12-02 backend 1317/1805</title></circle>
+<polyline points="40.0,81.5 322.7,81.6 605.3,77.3 888.0,67.3" style="fill: none; stroke: var(--simulate); stroke-width: 2"/>
 <circle cx="40.0" cy="81.5" r="3" style="fill: var(--simulate)"><title>2026-11-27 simulate 1104/1805</title></circle>
-<circle cx="464.0" cy="81.6" r="3" style="fill: var(--simulate)"><title>2026-11-29 simulate 1103/1805</title></circle>
-<circle cx="888.0" cy="77.3" r="3" style="fill: var(--simulate)"><title>2026-11-30 simulate 1145/1805</title></circle>
-<polyline points="40.0,112.6 464.0,112.6 888.0,108.8" style="fill: none; stroke: var(--validate); stroke-width: 2"/>
+<circle cx="322.7" cy="81.6" r="3" style="fill: var(--simulate)"><title>2026-11-29 simulate 1103/1805</title></circle>
+<circle cx="605.3" cy="77.3" r="3" style="fill: var(--simulate)"><title>2026-11-30 simulate 1145/1805</title></circle>
+<circle cx="888.0" cy="67.3" r="3" style="fill: var(--simulate)"><title>2026-12-02 simulate 1243/1805</title></circle>
+<polyline points="40.0,112.6 322.7,112.6 605.3,108.8 888.0,95.1" style="fill: none; stroke: var(--validate); stroke-width: 2"/>
 <circle cx="40.0" cy="112.6" r="3" style="fill: var(--validate)"><title>2026-11-27 validate 799/1805</title></circle>
-<circle cx="464.0" cy="112.6" r="3" style="fill: var(--validate)"><title>2026-11-29 validate 799/1805</title></circle>
-<circle cx="888.0" cy="108.8" r="3" style="fill: var(--validate)"><title>2026-11-30 validate 836/1805</title></circle>
+<circle cx="322.7" cy="112.6" r="3" style="fill: var(--validate)"><title>2026-11-29 validate 799/1805</title></circle>
+<circle cx="605.3" cy="108.8" r="3" style="fill: var(--validate)"><title>2026-11-30 validate 836/1805</title></circle>
+<circle cx="888.0" cy="95.1" r="3" style="fill: var(--validate)"><title>2026-12-02 validate 970/1805</title></circle>
 </svg>
 <div class="legend muted"><span><i style="background: var(--frontend)"></i>frontend</span><span><i style="background: var(--backend)"></i>backend</span><span><i style="background: var(--simulate)"></i>simulate</span><span><i style="background: var(--validate)"></i>validate</span></div>
 
 <div class="table-wrap"><table><tr><th>Date</th><th>Models</th><th>frontend</th><th>backend</th><th>simulate</th><th>validate</th><th></th></tr>
+<tr><td><a href="runs/2026-12-02/">2026-12-02</a></td><td>1805</td><td>1776 <span class="muted">(98.4 %)</span></td><td>1317 <span class="muted">(73.0 %)</span></td><td>1243 <span class="muted">(68.9 %)</span></td><td>970 <span class="muted">(53.7 %)</span></td><td><a href="runs/2026-12-02/report.html">per model</a></td></tr>
 <tr><td><a href="runs/2026-11-30/">2026-11-30</a></td><td>1805</td><td>1778 <span class="muted">(98.5 %)</span></td><td>1210 <span class="muted">(67.0 %)</span></td><td>1145 <span class="muted">(63.4 %)</span></td><td>836 <span class="muted">(46.3 %)</span></td><td><a href="runs/2026-11-30/report.html">per model</a></td></tr>
 <tr><td><a href="runs/2026-11-29/">2026-11-29</a></td><td>1805</td><td>1545 <span class="muted">(85.6 %)</span></td><td>1173 <span class="muted">(65.0 %)</span></td><td>1103 <span class="muted">(61.1 %)</span></td><td>799 <span class="muted">(44.3 %)</span></td><td><a href="runs/2026-11-29/report.html">per model</a></td></tr>
 <tr><td><a href="runs/2026-11-27/">2026-11-27</a></td><td>1805</td><td>1546 <span class="muted">(85.7 %)</span></td><td>1173 <span class="muted">(65.0 %)</span></td><td>1104 <span class="muted">(61.2 %)</span></td><td>799 <span class="muted">(44.3 %)</span></td><td><a href="runs/2026-11-27/report.html">per model</a></td></tr>
