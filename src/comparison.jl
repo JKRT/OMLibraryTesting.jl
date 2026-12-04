@@ -273,7 +273,7 @@ function compare_signal(sol, ref::ReferenceData, signal_name::String,
         return SignalComparison(signal_name, false, NaN, NaN, sampleTimes[1], NaN, expectedValues[1],
                                 sampleTimes, expectedValues, actualValues)
     end
-    _left_limit_at_stop!(values, sol, resolved_sym, actualTime, sampleTimes, startTime, stopTime)
+    _left_limit_at_stop!(values, sol, resolved_sym, actualTime, view(ref_values, rows), sampleTimes, startTime, stopTime)
     _left_limits_at_events!(values, sol, resolved_sym, actualTime, view(ref_values, rows), sampleTimes, startTime, stopTime)
     local finite(v)::Bool = v isa Real && isfinite(v)
     #= A non-finite value is a failure, at the first time it occurs; the plotted values up to it. =#
@@ -320,9 +320,11 @@ function compare_signal(sol, ref::ReferenceData, signal_name::String,
 end
 
 """
-    _left_limit_at_stop!(values, sol, sym, refTime, sampleTimes, startTime, stopTime)
+    _left_limit_at_stop!(values, sol, sym, refTime, refValues, sampleTimes, startTime, stopTime)
 
-OM.jl's value at `stopTime` as its left limit, where the reference has no event there (its last time once).
+OM.jl's value at `stopTime` as its left limit, where the reference has no event there (its last time once) and the
+left limit is nearer the reference's value (`refValues` at `refTime`): a reference can hold the value after the
+event too (Buildings' TableData2DLoadDep: a table's jump at stopTime).
 A reference on an even grid holds the left limit at an event: Buildings' (Resources/ReferenceResults/Dymola,
 101 points) keeps the value before a sample, a timer or an Integer conversion that changes at stopTime, and
 the band cannot widen past stopTime as it does at an event inside the interval. OM.jl takes such an event at
@@ -331,8 +333,8 @@ signal without an event there has the same value either way, up to its change in
 (`compare_signal`); the ones at `stopTime` are replaced. omc's `calibrateValues` would take the value after
 the event: here OM.jl's comparison differs from omc's.
 """
-function _left_limit_at_stop!(values::Vector, sol, sym, refTime::Vector{Float64}, sampleTimes::Vector{Float64},
-                              startTime::Float64, stopTime::Float64)::Nothing
+function _left_limit_at_stop!(values::Vector, sol, sym, refTime::Vector{Float64}, refValues::AbstractVector{Float64},
+                              sampleTimes::Vector{Float64}, startTime::Float64, stopTime::Float64)::Nothing
     local m::Int = length(refTime)
     local t = hasproperty(sol, :t) ? sol.t : nothing
     (t isa AbstractVector && !isempty(t) && t[end] == stopTime) || return nothing
@@ -345,6 +347,7 @@ function _left_limit_at_stop!(values::Vector, sol, sym, refTime::Vector{Float64}
         return nothing
     end
     left isa Real || return nothing
+    (values[m] isa Real && abs(left - refValues[m]) >= abs(values[m] - refValues[m])) && return nothing
     values[m] = left
     for (i, ts) in enumerate(sampleTimes)
         ts == stopTime && (values[m + i] = left)

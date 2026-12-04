@@ -302,6 +302,10 @@ end
     #= A deviation before stopTime still fails. =#
     local early(t) = t < 0.5 ? 1.0 : (t < 0.9 ? 0.3 : 1.0)
     @test !OLT.compare_signal(Named(early, [:y], [0.0, 0.5, 0.5, 0.9, 0.9, 1.0]), ref, "y", 1.0; npoints = 5).passed
+    #= A reference that holds the value after the event at stopTime, its last time once (a table's jump there):
+       OM.jl's value after it is nearer, kept. =#
+    local after = OLT.ReferenceData([0.0, 0.5, 1.0], Dict("y" => [0.0, 0.0, 2.0]))
+    @test OLT.compare_signal(Named(t -> t < 1.0 ? 0.0 : 2.0, [:y], [0.0, 1.0, 1.0]), after, "y", 1.0; npoints = 5).passed
     #= A reference with the event at stopTime (its last time twice) is compared after it, as before. =#
     local withEvent = OLT.ReferenceData([0.0, 0.5, 1.0, 1.0], Dict("y" => [1.0, 1.0, 1.0, 2.0]))
     @test OLT.compare_signal(Named(t -> t < 1.0 ? 1.0 : 2.0, [:y], [0.0, 1.0, 1.0]), withEvent, "y", 1.0; npoints = 5).passed
