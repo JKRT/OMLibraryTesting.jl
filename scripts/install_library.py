@@ -4,9 +4,14 @@ without omc: from OpenModelica's package index, each as `<libraries>/<Name> <ver
     python3 scripts/install_library.py <Name> <version> [<libraries dir>]
 
 The libraries directory defaults to ~/.openmodelica/libraries (OMFrontend's libraryDirectories finds it). The MSL
-packages (Modelica, ModelicaServices, Complex) are not installed: the coverage setup installs MSL 4.1.0 and
-OMFrontend bundles 3.2.3, which OMFrontend uses for a `uses` of the same major version. Another library a library
-uses is installed in the version its `uses` names (the index's version, or one that `provides` it).
+packages (Modelica, ModelicaServices, Complex) a library uses are not installed: the coverage setup installs MSL
+4.1.0 and OMFrontend bundles 3.2.3, which OMFrontend uses for a `uses` of the same major version. Another library a
+library uses is installed in the version its `uses` names (the index's version, or one that `provides` it).
+
+    python3 scripts/install_library.py Modelica <version> [<libraries dir>]
+
+installs the MSL: Modelica, ModelicaServices and Complex in OpenModelica's version (<version>+maint.om), as omc
+does.
 
 Author: John Tinnerholm
 """
@@ -38,8 +43,8 @@ def resolve(index: dict, name: str, version: str) -> tuple[str, dict]:
     raise SystemExit(f"{name} {version} is not in OpenModelica's package index ({', '.join(versions)})")
 
 
-def install(index: dict, name: str, version: str, libraries: str, done: set[str]) -> None:
-    if name in MSL_PACKAGES or name in done:
+def install(index: dict, name: str, version: str, libraries: str, done: set[str], msl: bool = False) -> None:
+    if (name in MSL_PACKAGES and not msl) or name in done:
         return
     done.add(name)
     v, entry = resolve(index, name, version)
@@ -68,8 +73,17 @@ def install(index: dict, name: str, version: str, libraries: str, done: set[str]
             raise SystemExit(f"{name} {v}: no package.mo under {prefix} in {entry['zipfile']}")
         os.rename(tmp, target)
         print(f"{name} {v}: installed from {entry['zipfile']}")
-    for dep, depVersion in entry.get("uses", {}).items():
-        install(index, dep, depVersion, libraries, done)
+    if not msl:
+        for dep, depVersion in entry.get("uses", {}).items():
+            install(index, dep, depVersion, libraries, done)
+
+
+def install_msl(index: dict, version: str, libraries: str) -> None:
+    """Modelica, ModelicaServices and Complex `version` in OpenModelica's version (`<version>+maint.om`)."""
+    for name in ("Modelica", "ModelicaServices", "Complex"):
+        versions: dict = index["libs"][name]["versions"]
+        om: str = f"{version}+maint.om"
+        install(index, name, om if om in versions else version, libraries, set(), msl=True)
 
 
 def main() -> None:
@@ -78,7 +92,10 @@ def main() -> None:
     libraries: str = sys.argv[3] if len(sys.argv) == 4 else os.path.expanduser("~/.openmodelica/libraries")
     os.makedirs(libraries, exist_ok=True)
     index: dict = json.loads(fetch(INDEX_URL))
-    install(index, sys.argv[1], sys.argv[2], libraries, set())
+    if sys.argv[1] == "Modelica":
+        install_msl(index, sys.argv[2], libraries)
+    else:
+        install(index, sys.argv[1], sys.argv[2], libraries, set())
 
 
 if __name__ == "__main__":
