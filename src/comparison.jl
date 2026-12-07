@@ -159,6 +159,37 @@ function modelica_to_omjl_name(name::String)::String
 end
 
 """
+    modelica_to_omjl_names(name) -> Vector{String}
+
+The names OM.jl may give the reference signal `name`: `modelica_to_omjl_name`'s (a matrix element
+`x[1][2]`, scalarized), then the array-preserving backend's (`x[1,2]`: OMBackend 2 names the element of
+a variable kept as a matrix so). A name without a multi-index has one.
+"""
+function modelica_to_omjl_names(name::String)::Vector{String}
+    local scalarized::String = modelica_to_omjl_name(name)
+    local preserved::String = replace(replace(name, r"\[([^\]]*)\]" => m -> "[" * join(strip.(split(m[2:end-1], ',')), ",") * "]"),
+                                      "." => "_")
+    return preserved == scalarized ? [scalarized] : [scalarized, preserved]
+end
+
+"""
+    _solution_variable(sol, names) -> Symbol or MTK symbolic variable
+
+The first of `names` the solution has (`_resolve_mtk_variable`), else the first name.
+"""
+function _solution_variable(sol, names::Vector{String})
+    for name in names
+        local v = _resolve_mtk_variable(sol, Symbol(name))
+        try
+            sol(0.0, idxs = v)
+            return v
+        catch
+        end
+    end
+    return _resolve_mtk_variable(sol, Symbol(first(names)))
+end
+
+"""
     _resolve_mtk_variable(sol, sym) -> Symbol or MTK symbolic variable
 
 Try to resolve a plain Symbol to an MTK symbolic variable that can be used
@@ -220,10 +251,10 @@ function compare_signal(sol, ref::ReferenceData, signal_name::String,
         return SignalComparison(signal_name, false, NaN, NaN, NaN, NaN, NaN)
     end
     ref_values = ref.signals[signal_name]
-    omjl_name = get(signalMapping, signal_name, modelica_to_omjl_name(signal_name))
-    omjl_sym = Symbol(omjl_name)
+    omjl_names = haskey(signalMapping, signal_name) ? [signalMapping[signal_name]] : modelica_to_omjl_names(signal_name)
+    omjl_name = first(omjl_names)
     # Try to resolve the symbolic variable for MTK observed variable access
-    resolved_sym = _resolve_mtk_variable(sol, omjl_sym)
+    resolved_sym = _solution_variable(sol, omjl_names)
     local sampleTimes::Vector{Float64} = collect(range(startTime, stopTime, length = npoints))
     local expectedValues::Vector{Float64} = [interpolate_reference(ref.time, ref_values, t) for t in sampleTimes]
     local actualValues::Vector{Float64} = fill(NaN, npoints)
@@ -242,6 +273,8 @@ function compare_signal(sol, ref::ReferenceData, signal_name::String,
         return SignalComparison(signal_name, false, NaN, NaN, sampleTimes[1], NaN, expectedValues[1],
                                 sampleTimes, expectedValues, actualValues)
     end
+    _left_limit_at_stop!(values, sol, resolved_sym, actualTime, view(ref_values, rows), sampleTimes, startTime, stopTime)
+    _left_limits_at_events!(values, sol, resolved_sym, actualTime, view(ref_values, rows), sampleTimes, startTime, stopTime)
     local finite(v)::Bool = v isa Real && isfinite(v)
     #= A non-finite value is a failure, at the first time it occurs; the plotted values up to it. =#
     local bad::Union{Nothing, Int} = findfirst(k -> !finite(values[k]), eachindex(values))
@@ -284,6 +317,83 @@ function compare_signal(sol, ref::ReferenceData, signal_name::String,
                             worst == 0 ? NaN : tube.reference[worst],
                             sampleTimes, expectedValues, actualValues, low, high,
                             n, count(isnan, tube.error), count(>(0.0), tube.error))
+end
+
+"""
+    _left_limit_at_stop!(values, sol, sym, refTime, refValues, sampleTimes, startTime, stopTime)
+
+OM.jl's value at `stopTime` as its left limit, where the reference has no event there (its last time once) and the
+left limit is nearer the reference's value (`refValues` at `refTime`): a reference can hold the value after the
+event too (Buildings' TableData2DLoadDep: a table's jump at stopTime).
+A reference on an even grid holds the left limit at an event: Buildings' (Resources/ReferenceResults/Dymola,
+101 points) keeps the value before a sample, a timer or an Integer conversion that changes at stopTime, and
+the band cannot widen past stopTime as it does at an event inside the interval. OM.jl takes such an event at
+stopTime (a sample: the last time saved twice, both rows after it; a state event: one row, after it). A
+signal without an event there has the same value either way, up to its change in 1e-9 of the span. `values` are OM.jl's values at `refTime` and then at `sampleTimes`
+(`compare_signal`); the ones at `stopTime` are replaced. omc's `calibrateValues` would take the value after
+the event: here OM.jl's comparison differs from omc's.
+"""
+function _left_limit_at_stop!(values::Vector, sol, sym, refTime::Vector{Float64}, refValues::AbstractVector{Float64},
+                              sampleTimes::Vector{Float64}, startTime::Float64, stopTime::Float64)::Nothing
+    local m::Int = length(refTime)
+    local t = hasproperty(sol, :t) ? sol.t : nothing
+    (t isa AbstractVector && !isempty(t) && t[end] == stopTime) || return nothing
+    (m >= 2 && refTime[m] == stopTime && refTime[m - 1] < stopTime) || return nothing
+    #= Just before stopTime: the interpolation of the last step, before the event's change. =#
+    local before::Float64 = stopTime - 1e-9 * max(stopTime - startTime, 1.0)
+    local left = try
+        _solution_value(sol, sym, before)
+    catch
+        return nothing
+    end
+    left isa Real || return nothing
+    (values[m] isa Real && abs(left - refValues[m]) >= abs(values[m] - refValues[m])) && return nothing
+    values[m] = left
+    for (i, ts) in enumerate(sampleTimes)
+        ts == stopTime && (values[m + i] = left)
+    end
+    return nothing
+end
+
+"""
+    _left_limits_at_events!(values, sol, sym, refTime, sampleTimes, startTime, stopTime)
+
+OM.jl's value at an inner reference time as its left limit, where OM.jl has an event in the 1e-9 of the span up to
+it (a time saved twice), the reference none (the time once) and the left limit is nearer the reference's value: at an
+event on a grid time either side is the signal's value there. Buildings' grids hold the one before
+(`_left_limit_at_stop!`); OM.jl can take such an event a hair before the grid time: an Integer of a table's constant
+segments changed at 0.5499999999999999 for the table's 0.55, its value after the change compared against the
+reference's before it (Buildings CDL Integers.Validation.Less). The values at `refTime` (the reference's `refValues`
+there) and at the same `sampleTimes` are replaced (`compare_signal`).
+"""
+function _left_limits_at_events!(values::Vector, sol, sym, refTime::Vector{Float64}, refValues::AbstractVector{Float64},
+                                 sampleTimes::Vector{Float64}, startTime::Float64, stopTime::Float64)::Nothing
+    local t = hasproperty(sol, :t) ? sol.t : nothing
+    t isa AbstractVector || return nothing
+    local events::Vector{Float64} = Float64[t[j] for j in 1:(length(t) - 1) if t[j] == t[j + 1]]
+    isempty(events) && return nothing
+    unique!(events)
+    local m::Int = length(refTime)
+    local δ::Float64 = 1e-9 * max(stopTime - startTime, 1.0)
+    for k in 2:(m - 1)
+        local tk::Float64 = refTime[k]
+        (refTime[k - 1] < tk < refTime[k + 1]) || continue
+        #= the last event at or before tk, within δ =#
+        local j::Int = searchsortedlast(events, tk)
+        (j >= 1 && events[j] > tk - δ) || continue
+        local left = try
+            _solution_value(sol, sym, events[j] - δ)
+        catch
+            continue
+        end
+        (left isa Real && values[k] isa Real) || continue
+        abs(left - refValues[k]) < abs(values[k] - refValues[k]) || continue
+        values[k] = left
+        for (i, ts) in enumerate(sampleTimes)
+            ts == tk && (values[m + i] = left)
+        end
+    end
+    return nothing
 end
 
 """

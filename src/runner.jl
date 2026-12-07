@@ -306,10 +306,12 @@ function _reference_signal_filter(ref_dir::String,
     local patterns = String[]
     local seen = Set{String}()
     for raw in reference_signal_names(path)
-        local under = haskey(signal_mapping, String(raw)) ? signal_mapping[String(raw)] : modelica_to_omjl_name(String(raw))
-        if !(under in seen)
-            push!(seen, under)
-            push!(patterns, string("^", _escape_regex(under), "\$"))
+        local names = haskey(signal_mapping, String(raw)) ? [signal_mapping[String(raw)]] : modelica_to_omjl_names(String(raw))
+        for under in names
+            if !(under in seen)
+                push!(seen, under)
+                push!(patterns, string("^", _escape_regex(under), "\$"))
+            end
         end
     end
     return patterns

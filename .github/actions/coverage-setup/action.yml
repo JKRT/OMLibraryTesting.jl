@@ -51,20 +51,15 @@ runs:
     # OMFrontend bundles MSL 3.2.3 and 4.1.0 as single files; another version is
     # the installed library: Modelica, ModelicaServices and Complex (a folder with
     # its package.mo when installed). 4.1.0 is installed too: a bundle has no
-    # Resources (the files models read through modelica:// URIs).
+    # Resources (the files models read through modelica:// URIs). OpenModelica's
+    # version (+maint.om) from its package index, as omc installs it: its
+    # ModelicaServices resolves modelica:// URIs in loadResource; the MSL
+    # repository's default implementation does not.
     - name: Install MSL ${{ inputs.msl }}
       if: inputs.msl != '3.2.3'
       shell: bash
       env:
         MSL_VERSION: ${{ inputs.msl }}
       run: |
-        src="$RUNNER_TEMP/msl"
-        git clone -q --depth 1 --branch "v$MSL_VERSION" --filter=blob:none --sparse \
-          https://github.com/modelica/ModelicaStandardLibrary.git "$src"
-        git -C "$src" sparse-checkout set Modelica ModelicaServices
-        libs="$HOME/.openmodelica/libraries"
-        mkdir -p "$libs/Complex $MSL_VERSION"
-        cp -r "$src/Modelica" "$libs/Modelica $MSL_VERSION"
-        cp -r "$src/ModelicaServices" "$libs/ModelicaServices $MSL_VERSION"
-        cp "$src/Complex.mo" "$libs/Complex $MSL_VERSION/package.mo"
-        ls "$libs"
+        python3 OM.jl/OMLibraryTesting.jl/scripts/install_library.py Modelica "$MSL_VERSION"
+        ls "$HOME/.openmodelica/libraries"

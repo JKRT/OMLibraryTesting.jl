@@ -251,6 +251,9 @@ end
           ["\"time\"", "\"a.b\"", "\"c[1, 2].d\"", "\"e\""]
     @test OLT.modelica_to_omjl_name("stack.cell[1, 2].y") == "stack_cell[1][2]_y"
     @test OLT.modelica_to_omjl_name("r.v[3]") == "r_v[3]"
+    #= OMBackend 2 names the element of a variable kept as a matrix y[1,1] (Buildings' RealVectorReplicator). =#
+    @test OLT.modelica_to_omjl_names("reaRep.y[1, 1]") == ["reaRep_y[1][1]", "reaRep_y[1,1]"]
+    @test OLT.modelica_to_omjl_names("r.v[3]") == ["r_v[3]"]
     mktempdir() do dir
         mkpath(joinpath(dir, "csv"))
         mkpath(joinpath(dir, "signals"))
@@ -280,4 +283,38 @@ end
         @test first(OLT.validate_against_reference(s, spec, dir; terminatedAt = 0.5 + 1e-8))
         @test_throws ErrorException OLT.validate_against_reference(s, spec, dir; terminatedAt = 0.3)
     end
+end
+
+#= A solution stand-in with its saved times, which knows its variables by name. =#
+struct Named{F}
+    f::F
+    names::Vector{Symbol}
+    t::Vector{Float64}
+end
+(s::Named)(t::Real; idxs = nothing) = idxs in s.names ? s.f(t) : error("no variable $idxs")
+
+@testset "comparison: an event at stopTime, a matrix element's name" begin
+    #= Buildings' references: an even grid with the left limit at an event. A sample at stopTime (ZeroOrderHold,
+       samplePeriod 0.2, stopTime 1): the reference keeps the value before it, OM.jl's last rows are after it. =#
+    local ref = OLT.ReferenceData([0.0, 0.25, 0.5, 0.75, 1.0], Dict("y" => [1.0, 1.0, 0.3, 0.3, 0.3]))
+    local held(t) = t < 0.5 ? 1.0 : (t < 1.0 ? 0.3 : 1.0)
+    @test OLT.compare_signal(Named(held, [:y], [0.0, 0.5, 0.5, 1.0, 1.0]), ref, "y", 1.0; npoints = 5).passed
+    #= A deviation before stopTime still fails. =#
+    local early(t) = t < 0.5 ? 1.0 : (t < 0.9 ? 0.3 : 1.0)
+    @test !OLT.compare_signal(Named(early, [:y], [0.0, 0.5, 0.5, 0.9, 0.9, 1.0]), ref, "y", 1.0; npoints = 5).passed
+    #= A reference that holds the value after the event at stopTime, its last time once (a table's jump there):
+       OM.jl's value after it is nearer, kept. =#
+    local after = OLT.ReferenceData([0.0, 0.5, 1.0], Dict("y" => [0.0, 0.0, 2.0]))
+    @test OLT.compare_signal(Named(t -> t < 1.0 ? 0.0 : 2.0, [:y], [0.0, 1.0, 1.0]), after, "y", 1.0; npoints = 5).passed
+    #= A reference with the event at stopTime (its last time twice) is compared after it, as before. =#
+    local withEvent = OLT.ReferenceData([0.0, 0.5, 1.0, 1.0], Dict("y" => [1.0, 1.0, 1.0, 2.0]))
+    @test OLT.compare_signal(Named(t -> t < 1.0 ? 1.0 : 2.0, [:y], [0.0, 1.0, 1.0]), withEvent, "y", 1.0; npoints = 5).passed
+    #= An inner event of OM.jl's a hair before a grid time the reference holds the left limit at (an Integer of a
+       table's constant segments, Buildings CDL Integers.Validation.Less): compared before it. =#
+    local te = prevfloat(0.5)
+    local inner = OLT.ReferenceData([0.0, 0.25, 0.5, 0.75, 1.0], Dict("y" => [1.0, 1.0, 1.0, 0.3, 0.3]))
+    @test OLT.compare_signal(Named(t -> t < te ? 1.0 : 0.3, [:y], [0.0, te, te, 1.0]), inner, "y", 1.0; npoints = 5).passed
+    #= The array-preserving backend's name of a matrix element. =#
+    local m = OLT.ReferenceData([0.0, 1.0], Dict("r.y[1, 2]" => [2.0, 2.0]))
+    @test OLT.compare_signal(Named(t -> 2.0, [Symbol("r_y[1,2]")], [0.0, 1.0]), m, "r.y[1, 2]", 1.0; npoints = 5).passed
 end
