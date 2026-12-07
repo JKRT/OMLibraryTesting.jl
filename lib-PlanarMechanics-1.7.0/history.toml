@@ -3,6 +3,15 @@ library = "PlanarMechanics 1.7.0"
 
 [[runs]]
 backend = 26
+commits = ["OM.jl 60a3d80", "ImmutableList.jl e4e35af", "MetaModelica.jl 76ec6cf", "OMBackend.jl 907753e", "OMFrontend.jl 46e9e8d", "OMLibraryTesting.jl 56da4c5", "OMRuntimeExternalC.jl 65c6b0a", "OpenModelicaParser.jl 71cf3ae"]
+date = "2026-12-07"
+frontend = 26
+models = 26
+note = "No-skip run on GitHub Actions (ubuntu-latest, Julia 1.13), 1 shards of 1 workers, 600 s per model"
+simulate = 25
+validate = 24
+[[runs]]
+backend = 26
 commits = ["OM.jl 729cea8", "ImmutableList.jl e4e35af", "MetaModelica.jl 76ec6cf", "OMBackend.jl b54bae6", "OMFrontend.jl 9e92be4", "OMLibraryTesting.jl 6f74640", "OMRuntimeExternalC.jl 65c6b0a", "OpenModelicaParser.jl 71cf3ae"]
 date = "2026-12-04"
 frontend = 26
