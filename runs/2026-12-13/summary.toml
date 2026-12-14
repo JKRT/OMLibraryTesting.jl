@@ -1,5 +1,5 @@
 backend = 422
-commits = ["OM.jl c4e0b10", "ImmutableList.jl e4e35af", "MetaModelica.jl 92e8f91", "OMBackend.jl 72312c9", "OMFrontend.jl 46e9e8d", "OMLibraryTesting.jl 2631354", "OMRuntimeExternalC.jl 65c6b0a", "OpenModelicaParser.jl 71cf3ae"]
+commits = ["OM.jl c4e0b10", "ImmutableList.jl e4e35af", "MetaModelica.jl 92e8f91", "OMBackend.jl 72312c9", "OMFrontend.jl 46e9e8d", "OMLibraryTesting.jl d48bc88", "OMRuntimeExternalC.jl 65c6b0a", "OpenModelicaParser.jl 71cf3ae"]
 date = "2026-12-13"
 frontend = 424
 models = 425
