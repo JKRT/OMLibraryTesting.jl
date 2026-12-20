@@ -30,6 +30,15 @@ runs:
         exclude: OMLibraryTesting
         line: ${{ inputs.line }}
 
+    # This branch measures OMBackend's branch dev/alias-copies of JKRT's fork, which the sibling
+    # checkout (OpenModelica's repositories only, for a dispatch) does not reach.
+    - name: OMBackend from JKRT/OMBackend.jl dev/alias-copies
+      shell: bash
+      run: |
+        rm -rf OM.jl/OMBackend.jl
+        git clone -q --depth 1 --branch dev/alias-copies https://github.com/JKRT/OMBackend.jl.git OM.jl/OMBackend.jl
+        echo "OMBackend.jl $(git -C OM.jl/OMBackend.jl rev-parse --short HEAD)"
+
     - uses: julia-actions/setup-julia@v2
       with:
         version: ${{ inputs.julia }}
