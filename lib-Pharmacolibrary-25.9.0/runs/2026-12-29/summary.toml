@@ -1,0 +1,8 @@
+backend = 70
+commits = ["OM.jl a9aeca7", "ImmutableList.jl e4e35af", "MetaModelica.jl 92e8f91", "OMBackend.jl b61160a", "OMFrontend.jl 855ca4b", "OMLibraryTesting.jl f890b37", "OMRuntimeExternalC.jl 65c6b0a", "OpenModelicaParser.jl 71cf3ae"]
+date = "2026-12-29"
+frontend = 70
+models = 90
+note = "No-skip run on GitHub Actions (ubuntu-latest, Julia 1.13), 1 shards of 1 workers, 600 s per model"
+simulate = 70
+validate = 68
